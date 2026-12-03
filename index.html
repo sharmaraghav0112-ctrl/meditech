@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediRoute CEO Dashboard</title>
+<style>
+:root{--navy:#0b1f3a;--teal:#0f9d94;--teal-soft:#e3f6f4;--ink:#152238;--muted:#64748b;--line:#e6ebf2;--red:#b42318;--amber:#92580a;--shadow:0 6px 22px rgba(15,35,66,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#fff;color:var(--ink);font-size:14px;line-height:1.45}
+aside{position:fixed;inset:0 auto 0 0;width:240px;background:var(--navy);color:#fff;padding:28px 18px;display:flex;flex-direction:column;gap:28px;overflow-y:auto}
+.brand{font-size:18px;font-weight:700;line-height:1.3}
+.brand span{display:block;width:36px;height:4px;background:var(--teal);border-radius:4px;margin-bottom:12px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a{color:#c4d1e4;text-decoration:none;padding:10px 12px;border-radius:10px;white-space:nowrap}
+nav a:hover,nav a:focus{background:rgba(15,157,148,.25);color:#fff}
+.side-note{margin-top:auto;font-size:12px;color:#93a6c3}
+main{margin-left:240px;padding:28px 32px 48px;min-width:0}
+header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+h1{font-size:24px}
+h2{font-size:18px;margin:34px 0 14px;scroll-margin-top:70px}
+h3{font-size:14px;margin-bottom:14px}
+.demo{display:inline-block;margin-top:8px;background:var(--teal-soft);color:#08665f;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600}
+button{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.status{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.src{flex:1 1 240px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow)}
+.src-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px}
+.Loading{background:#fff4de;color:var(--amber)}
+.Connected{background:#def7e7;color:#11693a}
+.Error{background:#fde8e7;color:var(--red)}
+small,.sub{color:var(--muted);font-size:12px}
+#warning{display:none;margin-top:14px;background:#fff1f0;border:1px solid #f5b5b0;color:var(--red);border-radius:12px;padding:12px 16px;overflow-wrap:anywhere}
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+select,input{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:170px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.kpi{border-top:3px solid var(--teal)}
+.kpi .val{font-size:24px;font-weight:750;margin:4px 0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.wide{grid-column:1/-1}
+.cols{display:flex;align-items:flex-end;gap:8px;height:230px;overflow-x:auto;padding-top:4px}
+.col{flex:1 0 42px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.col i{display:block;width:70%;max-width:46px;background:linear-gradient(var(--teal),#0b6f78);border-radius:7px 7px 2px 2px;min-height:2px}
+.col small{font-size:11px;white-space:nowrap}
+.bar{margin-bottom:11px}
+.bar div:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+.bar b{white-space:nowrap}
+.track{height:8px;background:#eef2f7;border-radius:8px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--teal);border-radius:8px}
+.scroll{overflow:auto;max-height:420px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:#f6f9fc;font-size:12px;color:var(--muted)}
+.num{text-align:right}
+.tag{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.empty{color:var(--muted);padding:12px 0}
+.links{display:grid;gap:12px}
+.links input{width:100%;min-width:0}
+.links button{justify-self:start}
+@media(max-width:900px){
+ aside{position:sticky;top:0;inset:auto;width:100%;padding:12px 14px;gap:8px;z-index:5;top:0;overflow:visible}
+ .brand{font-size:15px}.brand span,.side-note{display:none}
+ nav{flex-direction:row;overflow-x:auto}
+ nav a{padding:6px 10px;font-size:13px}
+ main{margin-left:0;padding:18px 14px 40px}
+ h2{scroll-margin-top:100px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ h1{font-size:20px}
+ header button{width:100%}
+ label,select{width:100%}
+}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><span></span>MediRoute Health Supplies Pvt. Ltd.</div>
+  <nav>
+    <a href="#overview">Overview</a>
+    <a href="#sales">Sales</a>
+    <a href="#operations">Delivery &amp; Payments</a>
+    <a href="#inventory">Inventory</a>
+    <a href="#sources">Data Sources</a>
+  </nav>
+  <div class="side-note">Demonstration dashboard using fictional data.</div>
+</aside>
+
+<main>
+  <header>
+    <div>
+      <h1>CEO Dashboard</h1>
+      <div class="sub">MediRoute Health Supplies Pvt. Ltd.</div>
+      <div class="demo">Demonstration dashboard using fictional data.</div>
+    </div>
+    <button id="refresh" type="button">Refresh Data</button>
+  </header>
+
+  <div class="status">
+    <div class="src"><div class="src-top">Sales CSV <span id="salesBadge" class="badge Loading">Loading</span></div><small id="salesTime">Last successful refresh: never</small></div>
+    <div class="src"><div class="src-top">Inventory CSV <span id="invBadge" class="badge Loading">Loading</span></div><small id="invTime">Last successful refresh: never</small></div>
+  </div>
+  <div id="warning" role="alert"></div>
+
+  <h2 id="overview">Overview</h2>
+  <div class="filters">
+    <label>Region<select id="fRegion"><option value="">All regions</option></select></label>
+    <label>Category (sales and inventory)<select id="fCategory"><option value="">All categories</option></select></label>
+  </div>
+  <div class="kpis" id="kpis"></div>
+
+  <h2 id="sales">Sales</h2>
+  <div class="grid">
+    <div class="card wide"><h3>Monthly revenue</h3><div id="monthly"></div></div>
+    <div class="card"><h3>Revenue by region</h3><div id="regions"></div></div>
+    <div class="card"><h3>Revenue by category</h3><div id="categories"></div></div>
+    <div class="card"><h3>Top 8 products</h3><div id="products"></div></div>
+    <div class="card"><h3>Top 8 customers</h3><div id="customers"></div></div>
+    <div class="card wide"><h3>Sales representative performance</h3><div id="reps"></div></div>
+  </div>
+
+  <h2 id="operations">Delivery &amp; Payments</h2>
+  <div class="grid">
+    <div class="card"><h3>Order status (order count)</h3><div id="orderStatus"></div></div>
+    <div class="card"><h3>Payment status (value, excluding cancelled)</h3><div id="payStatus"></div></div>
+    <div class="card wide"><h3>Overdue open orders</h3><div id="overdue"></div></div>
+    <div class="card wide"><h3>Latest 15 orders</h3><div id="recent"></div></div>
+  </div>
+
+  <h2 id="inventory">Inventory</h2>
+  <div class="sub" style="margin-bottom:12px">The region filter does not apply to inventory.</div>
+  <div class="kpis" id="invKpis"></div>
+  <div class="grid">
+    <div class="card"><h3>Stock value by warehouse</h3><div id="warehouses"></div></div>
+    <div class="card"><h3>Stock value by supplier</h3><div id="suppliers"></div></div>
+    <div class="card wide"><h3>Stock register (reorder items first)</h3><div id="stock"></div></div>
+  </div>
+
+  <h2 id="sources">Data Sources</h2>
+  <form class="card links" id="linkForm">
+    <label>Sales CSV link<input id="salesUrl" type="url" placeholder="https://..."></label>
+    <label>Inventory CSV link<input id="invUrl" type="url" placeholder="https://..."></label>
+    <small>Use a published CSV link or a Google Sheets tab link shared as "Anyone with the link: Viewer". Links saved here stay in this browser only. For all devices, edit the two constants at the top of the script.</small>
+    <button type="submit">Save links and reload data</button>
+  </form>
+</main>
+
+<script>
+"use strict";
+const SALES_CSV_URL = "https://docs.google.com/spreadsheets/d/1R0276fTW4Ss5jSuuD_E8bjGleJ0ndlgk8LXDHRsNH2M/edit?gid=356727381";
+const INVENTORY_CSV_URL = ""; // Paste the Inventory CSV link here
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } },
+  set(k,v){ try { v ? localStorage.setItem(k,v) : localStorage.removeItem(k); } catch(e) {} }
+};
+
+const SOURCES = {
+  sales: {
+    name:"Sales", badge:"salesBadge", time:"salesTime", input:"salesUrl", fallback:SALES_CSV_URL,
+    columns:["Order_ID","Order_Date","Customer_Name","Customer_Type","State","City","Region","Sales_Representative","Product_Name","Category","Quantity","Unit_Price","Unit_Cost","Payment_Status","Order_Status","Expected_Delivery_Date","Actual_Delivery_Date"],
+    numeric:["Quantity","Unit_Price","Unit_Cost"], key:"Order_ID"
+  },
+  inv: {
+    name:"Inventory", badge:"invBadge", time:"invTime", input:"invUrl", fallback:INVENTORY_CSV_URL,
+    columns:["Product_ID","Product_Name","Category","Supplier_Name","Stock_On_Hand","Reorder_Level","Unit_Cost","Warehouse_City"],
+    numeric:["Stock_On_Hand","Reorder_Level","Unit_Cost"], key:"Product_ID"
+  }
+};
+for (const [id,s] of Object.entries(SOURCES)) {
+  Object.assign(s,{url:store.get("mediroute_"+id) || s.fallback, data:null, last:null, error:"", skipped:0});
+}
+
+function parseCSV(text){
+  const rows=[]; let row=[], field="", quoted=false;
+  text=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(quoted){
+      if(c==='"'){ if(text[i+1]==='"'){field+='"';i++;} else quoted=false; }
+      else field+=c;
+    } else if(c==='"' && field==="") quoted=true;
+    else if(c===','){ row.push(field); field=""; }
+    else if(c==='\n' || c==='\r'){
+      if(c==='\r' && text[i+1]==='\n') i++;
+      row.push(field); rows.push(row); row=[]; field="";
+    } else field+=c;
+  }
+  if(quoted) throw new Error("CSV has an unclosed quote");
+  if(field!=="" || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r=>r.some(v=>v.trim()!==""));
+}
+
+function toRecords(text,s){
+  if(/^\s*</.test(text)) throw new Error("Received a web page instead of CSV. Check the link and sharing settings");
+  const rows=parseCSV(text);
+  if(!rows.length) throw new Error("The file is empty");
+  const head=rows[0].map(h=>h.trim());
+  const missing=s.columns.filter(c=>!head.includes(c));
+  if(missing.length) throw new Error("Missing columns: "+missing.join(", "));
+  let skipped=0; const out=[];
+  for(const r of rows.slice(1)){
+    const o={};
+    s.columns.forEach(c=>o[c]=(r[head.indexOf(c)]||"").trim());
+    let ok=o[s.key]!=="";
+    for(const c of s.numeric){
+      const raw=o[c].replace(/[₹,\s]/g,"");
+      o[c]=Number(raw);
+      if(raw==="" || !Number.isFinite(o[c])) ok=false;
+    }
+    if(s.key==="Order_ID" && !/^\d{4}-\d{2}-\d{2}$/.test(o.Order_Date)) ok=false;
+    ok ? out.push(o) : skipped++;
+  }
+  if(!out.length) throw new Error("No valid data rows found");
+  return {records:out,skipped};
+}
+
+function csvUrl(url){
+  const m=url.match(/docs\.google\.com\/spreadsheets\/d\/(?!e\/)([\w-]+)/);
+  if(!m || /tqx=out:csv|format=csv/.test(url)) return url;
+  const gid=url.match(/[?#&]gid=(\d+)/);
+  return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&headers=1${gid?"&gid="+gid[1]:""}`;
+}
+
+async function loadSource(s){
+  setBadge(s,"Loading");
+  const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),20000);
+  try{
+    if(!s.url) throw new Error("No link set. Add it under Data Sources");
+    const u=new URL(csvUrl(s.url),location.href);
+    u.hash="";
+    u.searchParams.set("_",Date.now());
+    const res=await fetch(u.href,{cache:"no-store",signal:ctrl.signal});
+    if(!res.ok) throw new Error("Server returned HTTP "+res.status);
+    const parsed=toRecords(await res.text(),s);
+    s.data=parsed.records; s.skipped=parsed.skipped; s.last=new Date(); s.error="";
+    setBadge(s,"Connected");
+  }catch(e){
+    s.error = e.name==="AbortError" ? "Request timed out" :
+      e instanceof TypeError ? "Fetch failed. Check internet, link and sharing settings" : e.message;
+    setBadge(s,"Error");
+  }finally{ clearTimeout(timer); }
+}
+
+const stamp=d=>d.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function setBadge(s,state){
+  const b=$(s.badge); b.textContent=state; b.className="badge "+state;
+  $(s.time).textContent="Last successful refresh: "+(s.last?stamp(s.last):"never");
+}
+
+let busy=false, queued=false;
+async function refresh(){
+  if(busy) return;
+  busy=true; $("refresh").disabled=true; $("refresh").textContent="Refreshing…";
+  await Promise.all(Object.values(SOURCES).map(loadSource));
+  busy=false; $("refresh").disabled=false; $("refresh").textContent="Refresh Data";
+  showWarnings(); fillFilters(); render();
+  if(queued){ queued=false; refresh(); }
+}
+
+function showWarnings(){
+  const msgs=[];
+  for(const s of Object.values(SOURCES)){
+    if(s.error) msgs.push(`${s.name}: ${s.error}. ${s.data?"Showing last good data from "+stamp(s.last)+".":"No data is available yet."}`);
+    else if(s.skipped) msgs.push(`${s.name}: ${s.skipped} invalid row(s) were skipped, so totals exclude them.`);
+  }
+  $("warning").innerHTML=msgs.map(m=>`<div>⚠ ${esc(m)}</div>`).join("");
+  $("warning").style.display=msgs.length?"block":"none";
+}
+
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const short=n=>{const a=Math.abs(n);return a>=1e7?"₹"+(n/1e7).toFixed(2)+" Cr":a>=1e5?"₹"+(n/1e5).toFixed(2)+" L":inr(n);};
+const pct=(a,b)=>b?(a/b*100).toFixed(1)+"%":"—";
+const sum=(arr,f)=>arr.reduce((t,x)=>t+f(x),0);
+const revenue=o=>o.Quantity*o.Unit_Price;
+const profit=o=>o.Quantity*(o.Unit_Price-o.Unit_Cost);
+const is=(v,t)=>v.toLowerCase()===t;
+function group(arr,key,val){
+  const m=new Map();
+  arr.forEach(x=>{const k=key(x)||"Unspecified";m.set(k,(m.get(k)||0)+val(x));});
+  return [...m].sort((a,b)=>b[1]-a[1]);
+}
+function bars(id,items,fmt=short){
+  const max=Math.max(...items.map(i=>i[1]),1);
+  $(id).innerHTML=items.length?items.map(([k,v])=>`<div class="bar"><div><span>${esc(k)}</span><b>${esc(fmt(v))}</b></div><div class="track"><i style="width:${Math.max(v/max*100,0)}%"></i></div></div>`).join(""):'<div class="empty">No data</div>';
+}
+function table(id,heads,rows,empty="No data"){
+  $(id).innerHTML=rows.length?`<div class="scroll"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>typeof c==="object"?`<td class="${c.c||""}">${c.h}</td>`:`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:`<div class="empty">${esc(empty)}</div>`;
+}
+const n=v=>({c:"num",h:esc(v)});
+const cards=(id,list)=>$(id).innerHTML=list.map(([t,v,s])=>`<div class="card kpi"><small>${t}</small><div class="val">${esc(v)}</div><small>${esc(s)}</small></div>`).join("");
+
+function fillFilters(){
+  const sales=SOURCES.sales.data||[], inv=SOURCES.inv.data||[];
+  const fill=(id,all,values)=>{
+    const el=$(id), current=el.value;
+    const list=[...new Set(values.filter(Boolean))];
+    if(current && !list.includes(current)) list.push(current);
+    el.innerHTML=`<option value="">${all}</option>`+list.sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    el.value=current;
+  };
+  fill("fRegion","All regions",sales.map(o=>o.Region));
+  fill("fCategory","All categories",[...sales,...inv].map(o=>o.Category));
+}
+
+function render(){ renderSales(); renderInventory(); }
+
+function renderSales(){
+  const ids=["monthly","regions","categories","products","customers","reps","orderStatus","payStatus","overdue","recent"];
+  if(!SOURCES.sales.data){
+    cards("kpis",["Revenue","Gross profit","Orders","On-time delivery","Not fully paid","Cancellation rate"].map(t=>[t,"—","Sales data unavailable"]));
+    ids.forEach(i=>$(i).innerHTML='<div class="empty">Sales data unavailable</div>');
+    return;
+  }
+  const region=$("fRegion").value, cat=$("fCategory").value;
+  const all=SOURCES.sales.data.filter(o=>(!region||o.Region===region)&&(!cat||o.Category===cat));
+  const valid=all.filter(o=>!is(o.Order_Status,"cancelled"));
+  const rev=sum(valid,revenue), gp=sum(valid,profit);
+  const done=valid.filter(o=>is(o.Order_Status,"delivered")&&o.Actual_Delivery_Date&&o.Expected_Delivery_Date);
+  const onTime=done.filter(o=>o.Actual_Delivery_Date<=o.Expected_Delivery_Date);
+  const unpaid=valid.filter(o=>!is(o.Payment_Status,"paid"));
+  const d=new Date(), today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const late=valid.filter(o=>!is(o.Order_Status,"delivered")&&o.Expected_Delivery_Date&&o.Expected_Delivery_Date<today).sort((a,b)=>a.Expected_Delivery_Date.localeCompare(b.Expected_Delivery_Date));
+
+  cards("kpis",[
+    ["Revenue",short(rev),"Excludes cancelled orders"],
+    ["Gross profit",short(gp),"Margin "+pct(gp,rev)],
+    ["Orders",valid.length.toLocaleString("en-IN"),"Average value "+(valid.length?short(rev/valid.length):"—")],
+    ["On-time delivery",pct(onTime.length,done.length),`${onTime.length} of ${done.length} delivered orders`],
+    ["Not fully paid",short(sum(unpaid,revenue)),`Full value of ${unpaid.length} pending or part-paid orders`],
+    ["Cancellation rate",pct(all.length-valid.length,all.length),`${all.length-valid.length} cancelled, ${short(sum(all,revenue)-rev)} value`]
+  ]);
+
+  const months=group(valid,o=>o.Order_Date.slice(0,7),revenue).sort((a,b)=>a[0].localeCompare(b[0]));
+  const max=Math.max(...months.map(m=>m[1]),1);
+  $("monthly").innerHTML=months.length?`<div class="cols">${months.map(([m,v])=>{
+    const label=new Date(m+"-01T00:00:00").toLocaleString("en-IN",{month:"short",year:"2-digit"});
+    return `<div class="col" title="${esc(label+": "+inr(v))}"><small>${esc(short(v).replace(" ",""))}</small><i style="height:${Math.max(v/max*165,2)}px"></i><small>${esc(label)}</small></div>`;
+  }).join("")}</div>`:'<div class="empty">No data</div>';
+
+  bars("regions",group(valid,o=>o.Region,revenue));
+  bars("categories",group(valid,o=>o.Category,revenue));
+  bars("products",group(valid,o=>o.Product_Name,revenue).slice(0,8));
+  bars("customers",group(valid,o=>o.Customer_Name,revenue).slice(0,8));
+
+  table("reps",["Representative","Orders","Revenue","Gross profit","Margin","Not fully paid"],
+    group(valid,o=>o.Sales_Representative,revenue).map(([name,r])=>{
+      const list=valid.filter(o=>(o.Sales_Representative||"Unspecified")===name), p=sum(list,profit);
+      return [name,n(list.length),n(inr(r)),n(inr(p)),n(pct(p,r)),n(inr(sum(list.filter(o=>!is(o.Payment_Status,"paid")),revenue)))];
+    }));
+
+  bars("orderStatus",group(all,o=>o.Order_Status,()=>1),v=>String(v));
+  bars("payStatus",group(valid,o=>o.Payment_Status,revenue));
+
+  const orderRow=o=>[o.Order_ID,o.Order_Date,o.Customer_Name,o.Product_Name,n(inr(revenue(o))),o.Order_Status,o.Payment_Status,o.Expected_Delivery_Date||"—"];
+  const heads=["Order","Date","Customer","Product","Value","Status","Payment","Expected"];
+  table("overdue",heads,late.map(orderRow),"No overdue open orders");
+  table("recent",heads,[...all].sort((a,b)=>b.Order_Date.localeCompare(a.Order_Date)||b.Order_ID.localeCompare(a.Order_ID)).slice(0,15).map(orderRow));
+}
+
+function renderInventory(){
+  if(!SOURCES.inv.data){
+    cards("invKpis",["Stock value","Products listed","Reorder alerts","Out of stock"].map(t=>[t,"—","Inventory data unavailable"]));
+    ["warehouses","suppliers","stock"].forEach(i=>$(i).innerHTML='<div class="empty">Inventory data unavailable</div>');
+    return;
+  }
+  const cat=$("fCategory").value;
+  const list=SOURCES.inv.data.filter(p=>!cat||p.Category===cat);
+  const value=p=>p.Stock_On_Hand*p.Unit_Cost, low=p=>p.Stock_On_Hand<=p.Reorder_Level;
+  const alerts=list.filter(low);
+  cards("invKpis",[
+    ["Stock value",short(sum(list,value)),"At unit cost"],
+    ["Products listed",new Set(list.map(p=>p.Product_ID)).size,`${list.length} stock records`],
+    ["Reorder alerts",alerts.length,"At or below reorder level"],
+    ["Out of stock",list.filter(p=>p.Stock_On_Hand<=0).length,"Zero units on hand"]
+  ]);
+  bars("warehouses",group(list,p=>p.Warehouse_City,value));
+  bars("suppliers",group(list,p=>p.Supplier_Name,value).slice(0,8));
+  const rows=[...list].sort((a,b)=>low(b)-low(a)||(a.Stock_On_Hand-a.Reorder_Level)-(b.Stock_On_Hand-b.Reorder_Level));
+  table("stock",["ID","Product","Category","Supplier","Warehouse","On hand","Reorder level","Value","Status"],
+    rows.map(p=>[p.Product_ID,p.Product_Name,p.Category,p.Supplier_Name,p.Warehouse_City,n(p.Stock_On_Hand.toLocaleString("en-IN")),n(p.Reorder_Level.toLocaleString("en-IN")),n(inr(value(p))),
+      {h:`<span class="tag ${low(p)?"Error":"Connected"}">${p.Stock_On_Hand<=0?"Out of stock":low(p)?"Reorder":"OK"}</span>`}]));
+}
+
+for(const s of Object.values(SOURCES)) $(s.input).value=s.url;
+$("linkForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  for(const [id,s] of Object.entries(SOURCES)){
+    const url=$(s.input).value.trim();
+    if(url!==s.url){
+      s.url=url; s.data=null; s.last=null; s.skipped=0;
+      store.set("mediroute_"+id,url);
+    }
+  }
+  render();
+  busy ? queued=true : refresh();
+  window.scrollTo({top:0});
+});
+$("refresh").addEventListener("click",refresh);
+$("fRegion").addEventListener("change",render);
+$("fCategory").addEventListener("change",render);
+render();
+refresh();
+setInterval(refresh,60000);
+</script>
+</body>
+</html>
